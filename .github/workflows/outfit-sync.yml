@@ -1,6 +1,11 @@
 name: Authorized outfit catalog sync
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'tools/import_outfits.py'
+      - 'tools/test_import_outfits.py'
+      - '.github/workflows/outfit-sync.yml'
   schedule:
     - cron: '17,32,47,2 * * * *'
 permissions:
@@ -19,7 +24,7 @@ jobs:
       - run: python tools/test_import_outfits.py
   sync:
     needs: test
-    if: ${{ vars.OUTFIT_FEED_AUTHORIZED == 'true' && vars.OUTFIT_FEED_URL != '' }}
+    if: ${{ github.event_name != 'push' && vars.OUTFIT_FEED_AUTHORIZED == 'true' && vars.OUTFIT_FEED_URL != '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
