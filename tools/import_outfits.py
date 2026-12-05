@@ -111,6 +111,8 @@ def main():
         raise ValueError("Feed must contain an outfits array")
     known = {row["id"] for row in current["outfits"]}
     added, skipped, failed = 0, 0, 0
+    staging = tempfile.TemporaryDirectory(prefix='resort-outfits-')
+    staged_root = Path(staging.name)
     for index, row in enumerate(entries["outfits"], 1):
         try:
             name, creator = row["name"].strip(), row["creator"].strip()
@@ -139,18 +141,23 @@ def main():
                 validate_image(image, image_ext)
                 item["image"] = f"outfit-assets/{digest}{image_ext}"
             if args.apply:
-                write_atomic(root / item["file"], config)
+                write_atomic(staged_root / item["file"], config)
                 if image is not None:
-                    write_atomic(root / item["image"], image)
+                    write_atomic(staged_root / item["image"], image)
             current["outfits"].append(item)
             known.add(digest)
             added += 1
         except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
             failed += 1
             print(f"Entry {index} rejected: {exc}")
-    if args.apply:
+    if args.apply and not failed:
+        for asset in (staged_root / "outfit-assets").glob("*"):
+            destination = root / "outfit-assets" / asset.name
+            write_atomic(destination, asset.read_bytes())
         write_atomic(manifest, (json.dumps(current, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
-    print(f"{'Applied' if args.apply else 'Dry run'}: {added} new, {skipped} duplicates, {failed} rejected")
+    staging.cleanup()
+    label = "Import rejected; nothing published" if args.apply and failed else "Applied" if args.apply else "Dry run"
+    print(f"{label}: {added} valid new, {skipped} duplicates, {failed} rejected")
     return 1 if failed else 0
 
 if __name__ == "__main__":
