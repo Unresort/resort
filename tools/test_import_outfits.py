@@ -57,7 +57,19 @@ class ImporterTests(unittest.TestCase):
                 dict(self.entry,creator="")]
         result = self.run_import(rows,"--authorized","--apply")
         self.assertEqual(result.returncode,1)
-        self.assertEqual(json.loads((self.root/"outfits-public.json").read_text())["outfits"],[])
+        self.assertFalse((self.root/"outfits-public.json").exists())
+
+    def test_failed_batch_preserves_existing_catalog(self):
+        first = self.run_import([self.entry],"--authorized","--apply")
+        self.assertEqual(first.returncode,0,first.stderr)
+        before = (self.root / "outfits-public.json").read_bytes()
+        (self.pack / "next.json").write_text('{"synthetic_test":2}')
+        second = dict(self.entry,file="next.json")
+        invalid = dict(self.entry,file="missing.json")
+        result = self.run_import([second,invalid],"--authorized","--apply")
+        self.assertEqual(result.returncode,1)
+        self.assertEqual((self.root / "outfits-public.json").read_bytes(),before)
+        self.assertEqual(len(list((self.root / "outfit-assets").iterdir())),1)
 
 if __name__ == "__main__":
     unittest.main()
