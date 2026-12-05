@@ -1,0 +1,44 @@
+name: Authorized outfit catalog sync
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,32,47,2 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: outfit-catalog-sync
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/test_import_outfits.py
+  sync:
+    needs: test
+    if: ${{ vars.OUTFIT_FEED_AUTHORIZED == 'true' && vars.OUTFIT_FEED_URL != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      OUTFIT_FEED_URL: ${{ vars.OUTFIT_FEED_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Import approved feed
+        run: python tools/import_outfits.py --feed "$OUTFIT_FEED_URL" --authorized --apply
+      - name: Publish validated additions
+        run: |
+          git config user.name 'resort-catalog-sync'
+          git config user.email 'resort-catalog-sync@users.noreply.github.com'
+          git add outfits-public.json
+          if [ -d outfit-assets ]; then git add outfit-assets/; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync authorized outfit catalog"
+            git push
+          fi
