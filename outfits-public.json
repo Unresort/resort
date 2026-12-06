@@ -1,4 +1,16 @@
 {
   "schemaVersion": 1,
-  "outfits": []
+  "outfits": [
+    {
+      "id": "arise-rtm-27a1dec7417210fad99bced285f2d1fa",
+      "source": "arise-rtm",
+      "sourceId": "arise-rtm-example",
+      "name": "Example outfit (Arise RTM)",
+      "creator": "yAmethxst",
+      "character": "Unspecified",
+      "version": "Unspecified",
+      "versions": [],
+      "file": "outfit-assets/imported/ad2a2704e17c3f08a76684e5517b1e30ced759809af0fd01d8fb44037408b1d8.txt"
+    }
+  ]
 }
