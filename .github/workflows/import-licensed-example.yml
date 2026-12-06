@@ -1,0 +1,33 @@
+name: Import licensed outfit example
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/import-licensed-example.yml'
+permissions:
+  contents: write
+concurrency:
+  group: outfit-feed-sync
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and import
+        run: |
+          python -m unittest discover -s scripts -p 'test_import_outfits.py'
+          python scripts/import_outfits.py --file docs/third-party/arise-outfit-example.json --source arise-rtm --dry-run
+          python scripts/import_outfits.py --file docs/third-party/arise-outfit-example.json --source arise-rtm
+          python -c "import json; from pathlib import Path; rows=json.loads(Path('outfits-public.json').read_text())['outfits']; assert any(r.get('source')=='arise-rtm' and Path(r['file']).is_file() for r in rows)"
+      - name: Publish catalog
+        run: |
+          git add -- outfits-public.json outfit-assets/imported
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "resort-outfit-sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Import MIT-licensed Arise RTM outfit example"
+          git push origin HEAD:main
