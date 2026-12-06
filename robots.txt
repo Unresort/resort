@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://resort-store.onrender.com/sitemap.xml
