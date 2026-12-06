@@ -1,0 +1,45 @@
+name: Outfit feed sync
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    paths:
+      - 'scripts/import_outfits.py'
+      - 'scripts/test_import_outfits.py'
+      - '.github/workflows/outfit-feed.yml'
+permissions:
+  contents: write
+concurrency:
+  group: outfit-feed-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Regression tests
+        run: python -m unittest discover -s scripts -p 'test_import_outfits.py'
+      - name: Synchronize authorized feed
+        if: github.event_name != 'push'
+        env:
+          OUTFIT_FEED_URL: ${{ secrets.OUTFIT_FEED_URL }}
+          OUTFIT_SOURCE: ${{ vars.OUTFIT_SOURCE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$OUTFIT_FEED_URL" || -z "$OUTFIT_SOURCE" ]]; then
+            echo 'No authorized feed configured; skipping sync.'
+            exit 0
+          fi
+          python scripts/import_outfits.py --feed "$OUTFIT_FEED_URL" --source "$OUTFIT_SOURCE"
+          git add -- outfits-public.json
+          if [[ -d outfit-assets/imported ]]; then git add -- outfit-assets/imported; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "resort-outfit-sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync authorized outfit feed"
+          git push origin HEAD:main
