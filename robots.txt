@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://resort-store.onrender.com/sitemap.xml
+Disallow: /api/ceo
+Sitemap: https://resrtx.vercel.app/sitemap.xml

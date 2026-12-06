@@ -1,0 +1,2 @@
+# CEO access
+In Vercel project Settings > Environment Variables, add CEO_PASSWORD with a unique random password of at least 20 characters. Never commit the password. Redeploy production. Visit /ceo and use username owner. The server returns 503 until configured, and 401 for incorrect credentials. Verify with a private browser. This is a single-owner Basic authentication dashboard, not multi-user auth. Live metrics require separately enabling analytics and Search Console. On Render static hosting the API will not execute; no private data should be placed in the repository.
