@@ -1,0 +1,11 @@
+{
+  "outfits": [
+    {
+      "id": "arise-rtm-example",
+      "name": "Example outfit (Arise RTM)",
+      "creator": "yAmethxst",
+      "config": "name = Example outfit\r\ntop = 7/0\r\nundershirt = 15/0\r\nlegs = 10/0\r\nfeet = 1/0\r\naccessories = 0/0\r\nbags = 0/0\r\nmask = 0/0\r\ngloves = 0/0\r\ndecals = 0/0\r\narmor = 0/0\r\nhats = 0/0\r\nglasses = 0/0\r\nears = 0/0\r\nwatches = 0/0\r\nbracelets = 0/0\r\n",
+      "versions": []
+    }
+  ]
+}
